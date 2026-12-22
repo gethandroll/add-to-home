@@ -1,0 +1,61 @@
+# install-steps
+
+How to install a web app, step by step, for the browser in use. Two things share one set of steps:
+
+- **A package** for a web app's own install page. No dependencies at run time.
+- **A page** where anyone pastes a web app's address and gets a link and a QR code. Whoever opens it sees the steps for their device.
+
+## The page
+
+`pnpm install && pnpm start`, then open the address it prints. `pnpm build` writes the files to serve to `dist/`, with their headers in `dist/_headers`.
+
+- `?url=https://example.com` opens it for that app. `#url=` does the same and never reaches the server, so the links the page makes use it.
+- `manifest=` adds the address of the app's manifest, on the same host. Chrome and Edge on a computer can then install the app from the page.
+- Only https addresses are taken. The page shows the app's whole host, never opens it by itself, and keeps and sends nothing. `dist/_headers` lets it ask no one but its own host.
+
+## The package
+
+```js
+import { stepsHtml } from 'install-steps';
+
+stepsHtml({ button: 'Install Groceries', wrong: 'mailto:help@example.com?subject=' });
+```
+
+Put the HTML in a page that also loads `install-steps/steps.css` and `install-steps/browser.js` (a module). The styles take `--fg`, `--bg`, `--surface`, `--line`, `--muted`, `--accent` and `--on-accent` from the page. Leave `button` out on a page that is not the app itself.
+
+The script sets `data-on="computer"` or `data-on="phone"` on `.install-steps`.
+
+### The install button
+
+It tries, in order:
+
+1. `navigator.install()`
+2. the prompt from `beforeinstallprompt`
+3. the steps by hand
+
+The page needs a linked manifest with an `id`, and a content security policy that lets the browser fetch it (`manifest-src`).
+
+## Which browser can install by itself
+
+Read on 22 December 2026 from [Chrome's status page](https://chromestatus.com/feature/5183481574850560), [Chrome's guide](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app), [Edge 158's notes](https://learn.microsoft.com/en-us/microsoft-edge/web-platform/release-notes/158), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/install) and the [draft specification](https://wicg.github.io/install-element/).
+
+| | Where | The app on this page | An app of another site |
+|---|---|---|---|
+| `navigator.install()` | Chrome and Edge 158 and later, on a computer. On by default | yes | yes, after a second question about this site |
+| `<install>` | the same | yes | yes |
+| `beforeinstallprompt` | Chromium browsers, also on Android | yes | no |
+| none | Safari, Firefox | by hand | by hand, on the app's own page |
+
+For another site's app the manifest must open without signing in and without a redirect, have a JSON content type, share its origin with `start_url`, and have an `id` (or the caller gives `manifestid`). The page does not ask for a `manifestid`, so an app without an `id` falls back to the steps.
+
+## Keeping the steps right
+
+Every set in `src/sets.js` has its `sources`, the day it was last `checked` against them, and `confirmedBy`: `maker` when the browser's own maker says so, `reported` when only others do. When you change a set, read its sources again and change the day.
+
+`pnpm test` runs the guess on 26 browser names, the address rules, the page in Chromium with its real headers, and axe. It needs Chromium once: `pnpm exec playwright install chromium`.
+
+## Credit
+
+Three things come from [pwa-install](https://github.com/khmyznikov/pwa-install) by Gleb Khmyznikov (MIT): the CSS features that tell iOS 26 and 27 apart, the link that opens Safari from inside another app, and calling `navigator.install()` first. The names of apps with a browser of their own come from [inapp-spy](https://github.com/shalanah/inapp-spy) (MIT), which it uses. No code is copied from either except those names. See [NOTICE](NOTICE).
+
+MIT licence.

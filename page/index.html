@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Install a web app</title>
+<meta name="description" content="Paste a web app’s address and get a link that shows anyone how to install it on the device they have.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+<section id="none">
+<h1>Install a web app</h1>
+<p class="lede">A web app goes on a phone or computer without an app store, but every browser hides the button somewhere else. Paste the app’s address to get a link. Whoever opens it sees the steps for the device they are using.</p>
+</section>
+
+<section id="app" hidden>
+<h1 id="title" tabindex="-1">Install <span class="host"></span></h1>
+<div id="install-here" hidden>
+<p>This browser can install it from here.</p>
+<div id="install-button"></div>
+<p id="install-status" role="status"></p>
+<h2>By hand</h2>
+</div>
+<p id="how" class="lede">Open the app, then follow these steps on its own page. It opens in a new tab, so you can come back here.</p>
+<p><a id="open" class="primary" target="_blank" rel="noopener noreferrer">Open <span class="host"></span></a></p>
+</section>
+
+<!--steps-->
+
+<section id="phone" hidden>
+<h2>On your phone instead</h2>
+<p>Scan this with your phone’s camera to see its steps there.</p>
+<svg id="phone-code" class="code" role="img" aria-label="QR code for this page"><path/></svg>
+</section>
+
+<section class="maker">
+<h2>Make a link for an app</h2>
+<form id="form" novalidate>
+<label for="url">The web app’s address</label>
+<input id="url" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://example.com" aria-describedby="error">
+<details id="more">
+<summary>One-click install in Chrome and Edge</summary>
+<p id="about-manifest">If you made the app, add the address of its manifest. Chrome and Edge on a computer can then install it straight from this page. Anyone must be able to open the manifest without signing in.</p>
+<label for="manifest">The manifest’s address, if you know it</label>
+<input id="manifest" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://example.com/manifest.webmanifest" aria-describedby="about-manifest error">
+</details>
+<p id="error" class="error" role="alert"></p>
+<button type="submit" class="primary">Make the link</button>
+</form>
+<div id="made" hidden>
+<h3 id="made-title" tabindex="-1">Your link for <span id="made-host"></span></h3>
+<label for="link">Send this to anyone</label>
+<input id="link" type="text" readonly>
+<p class="row"><button id="copy" type="button">Copy the link</button><a id="see">See what they see</a><span id="copied" role="status"></span></p>
+<svg id="made-code" class="code" role="img" aria-label="QR code for the link"><path/></svg>
+</div>
+</section>
+</main>
+<footer><p>This page keeps nothing and sends nothing.</p><p>Made by <a href="https://handroll.app/">Handroll</a>, a home for the small apps your AI agent makes you.</p></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>
