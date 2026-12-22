@@ -72,6 +72,20 @@ for (const bad of ['javascript:alert(1)', '"><img src=x onerror=alert(1)>', 'htt
     await clean(page);
   });
 
+test('what the server is sent: the address of a ?url= link, and nothing of a # link', async () => {
+  const sent = [];
+  site.server.on('request', (request) => sent.push(request.url));
+  const get = async (path) => {
+    sent.length = 0;
+    const page = await visit('Mac, Chrome', path);
+    await page.getByRole('heading', { name: 'Install groceries.example.com' }).waitFor();
+    await page.context().close();
+    return sent.some((url) => url.includes('groceries'));
+  };
+  assert.equal(await get(APP), true);
+  assert.equal(await get(APP.replace('?', '#')), false);
+});
+
 test('the page stores nothing, and never leaves by itself', async () => {
   const page = await visit('iPhone, Safari 27', APP);
   await page.waitForTimeout(1500);

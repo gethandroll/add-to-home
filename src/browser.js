@@ -1,5 +1,5 @@
 // Runs in the page: guesses the browser, shows its steps, and offers the browser's own install where there is one.
-// It keeps nothing and sends nothing. Self-contained, so a page may load it as a file or inline it as a module.
+// It stores nothing and sends nothing. Self-contained, so a page may load it as a file or inline it as a module.
 
 // Browsers on an iPhone that are not Safari but say "Safari/" too.
 const OTHER_IOS = /CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|Ddg|Brave|YaBrowser/;

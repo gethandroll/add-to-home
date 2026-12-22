@@ -9,9 +9,10 @@ How to install a web app, step by step, for the browser in use. Two things share
 
 `pnpm install && pnpm start`, then open the address it prints. `pnpm build` writes the files to serve to `dist/`, with their headers in `dist/_headers`.
 
-- `?url=https://example.com` opens it for that app. `#url=` does the same and never reaches the server, so the links the page makes use it.
+- `?url=https://example.com` opens it for that app. The address then reaches the server the page is on, as part of asking for the page, and may be in its logs.
+- `#url=https://example.com` does the same, and browsers do not send that part to the server. The links the page makes use it.
 - `manifest=` adds the address of the app's manifest, on the same host. Chrome and Edge on a computer can then install the app from the page.
-- Only https addresses are taken. The page shows the app's whole host, never opens it by itself, and keeps and sends nothing. `dist/_headers` lets it ask no one but its own host.
+- Only https addresses are taken. The page shows the app's whole host, never opens it by itself, and stores nothing. Its script sends the address nowhere. `dist/_headers` lets it ask no one but its own host.
 
 ## The package
 
