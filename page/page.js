@@ -8,7 +8,12 @@ const steps = document.querySelector('.install-steps');
 const BAD_URL = 'That is not a web app’s address. It should look like https://example.com.';
 const BAD_MANIFEST = 'The manifest’s address must be on the same host as the app.';
 
+// A code of a longer link is too fine for a phone's camera to read.
+const CODE_LIMIT = 800;
+
 function drawCode(svg, text) {
+  svg.toggleAttribute('hidden', text.length > CODE_LIMIT);
+  if (text.length > CODE_LIMIT) return;
   const { data, size } = encode(text, { border: 2 });
   svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
   const path = data.flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ''))).join('');
@@ -37,7 +42,7 @@ function read() {
   const app = appAddress(url);
   const wrong = url && !app;
   $('url').value = url;
-  $('manifest').value = manifest;
+  $('manifest').value = app && manifestAddress(manifest, app) ? manifest : '';
   $('error').textContent = wrong ? BAD_URL : '';
   $('url').toggleAttribute('aria-invalid', !!wrong);
   $('made').hidden = true;
@@ -51,11 +56,16 @@ function read() {
   for (const at of document.querySelectorAll('.host')) at.textContent = app.host;
   $('open').href = app.href;
   offerInstall(manifestAddress(manifest, app));
-  // Inside another app the steps say to leave it first, with this page.
-  $('how').hidden = steps.querySelector('select').value === 'in-app';
-  $('phone').hidden = steps.dataset.on !== 'computer';
-  drawCode($('phone-code'), linkFor(location.href, app, manifestAddress(manifest, app)));
+  const link = linkFor(location.href, app, manifestAddress(manifest, app));
+  $('phone').hidden = steps.dataset.on !== 'computer' || link.length > CODE_LIMIT;
+  drawCode($('phone-code'), link);
 }
+
+// Inside another app the steps say to leave it first, with this page: opening the app there is no use.
+const pick = steps.querySelector('select');
+const how = () => ($('how').hidden = pick.value === 'in-app');
+pick.addEventListener('change', how);
+how();
 
 $('form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -93,6 +103,6 @@ $('copy').addEventListener('click', async () => {
 addEventListener('hashchange', () => {
   read();
   scrollTo(0, 0);
-  $('title').focus({ preventScroll: true });
+  document.querySelector('main section:not([hidden]) h1').focus({ preventScroll: true });
 });
 read();

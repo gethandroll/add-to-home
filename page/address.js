@@ -8,7 +8,7 @@ export function appAddress(text) {
   if (!typed || typed.length > 2000 || /[\s\\\p{Cc}\p{Cf}]/u.test(typed)) return null;
   let url;
   try {
-    url = new URL(typed.includes('://') ? typed : `https://${typed}`);
+    url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`);
   } catch {
     return null;
   }

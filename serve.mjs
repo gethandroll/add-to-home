@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml' };
-const FILES = ['index.html', 'page.js', 'page.css', 'icon.svg'];
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', txt: 'text/plain; charset=utf-8' };
+const FILES = ['index.html', 'page.js', 'page.css', 'icon.svg', 'NOTICE.txt'];
 const file = (name) => readFileSync(new URL(`dist/${name}`, import.meta.url));
 const headers = Object.fromEntries(String(file('_headers')).split('\n').slice(1).filter(Boolean).map((line) => line.trim().split(/: (.*)/s).slice(0, 2)));
 

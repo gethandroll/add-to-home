@@ -3,7 +3,7 @@ pwa-install. The built page also contains uqr (dist/page.js).
 
 - inapp-spy, https://github.com/shalanah/inapp-spy, Copyright (c) 2024 Shalanah Dawson
 - pwa-install, https://github.com/khmyznikov/pwa-install, Copyright (c) 2023 Gleb Khmyznikov
-- uqr, https://github.com/unjs/uqr, UQR
+- uqr, https://github.com/unjs/uqr, Copyright (c) Project Nayuki, Copyright (c) 2023 Anthony Fu
 
 Each is under the MIT License:
 

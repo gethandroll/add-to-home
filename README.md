@@ -2,7 +2,7 @@
 
 How to install a web app, step by step, for the browser in use. Two things share one set of steps:
 
-- **A package** for a web app's own install page. No dependencies at run time.
+- **A package** for a web app's own install page, used from a tag of this repository, not from npm. No dependencies at run time.
 - **A page** where anyone pastes a web app's address and gets a link and a QR code. Whoever opens it sees the steps for their device.
 
 ## The page

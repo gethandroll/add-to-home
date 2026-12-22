@@ -24,6 +24,7 @@ export function guess({ ua, touch, prompt, supports }) {
   return /Macintosh/.test(ua) && /Safari\//.test(ua) ? 'mac-safari' : 'none';
 }
 
+const NO = 'Not installed. You can still install it by hand:';
 const COMPUTER = ['chromium', 'mac-safari', 'firefox-windows', 'none'];
 
 function start(root) {
@@ -63,6 +64,7 @@ function offer(button, status, byHand) {
   let prompt;
   let installed = matchMedia('(display-mode: standalone)').matches;
   let refused = false;
+  let asking = false;
   const paint = () => {
     const can = !installed && (direct || !!prompt);
     // A button that goes away while it has the focus hands it to the message that replaces it.
@@ -80,7 +82,8 @@ function offer(button, status, byHand) {
     status.textContent = text;
     paint();
   };
-  paint();
+  if (installed) done('Already installed: this is the app.');
+  else paint();
   // An app whose manifest names itself as its own related app can be asked whether it is installed already.
   navigator.getInstalledRelatedApps?.().then((apps) => apps.length && done('Already installed. Open it like your other apps.')).catch(() => {});
   addEventListener('beforeinstallprompt', (event) => {
@@ -89,23 +92,30 @@ function offer(button, status, byHand) {
     paint();
   });
   addEventListener('appinstalled', () => done('Installed. Open it like your other apps.'));
-  button.addEventListener('click', async () => {
+  const ask = async () => {
     if (direct) {
-      try {
-        await navigator.install();
-        done('Installed. Open it like your other apps.');
-      } catch (error) {
-        // AbortError is the person's no. Anything else is the browser's: it will not do better the next time.
-        direct = error.name === 'AbortError';
-        no(direct ? 'Not installed. You can still install it by hand:' : 'The browser could not install it. Install it by hand:');
-      }
-      return;
+      await navigator.install();
+      return done('Installed. Open it like your other apps.');
     }
     const used = prompt;
     prompt = undefined; // It works once.
     await used.prompt();
-    if ((await used.userChoice).outcome === 'accepted') done('Installing. It will be with your other apps.');
-    else no('Not installed. You can still install it by hand:');
+    if ((await used.userChoice).outcome !== 'accepted') return no(NO);
+    // The browser says when it is done, and that may have come first.
+    if (!installed) done('Installing. It will be with your other apps.');
+  };
+  button.addEventListener('click', async () => {
+    if (asking) return;
+    asking = true;
+    try {
+      await ask();
+    } catch (error) {
+      // AbortError is the person's no. Anything else is the browser's: this way will not do better the next time.
+      if (error.name !== 'AbortError') direct = false;
+      no(error.name === 'AbortError' ? NO : 'The browser could not install it. Install it by hand:');
+    } finally {
+      asking = false;
+    }
   });
 }
 

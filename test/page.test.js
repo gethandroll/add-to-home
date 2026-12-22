@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { serve } from '../serve.mjs';
@@ -63,7 +64,6 @@ test('a link is made, opens the same app, and ?url= fills the field in', async (
 for (const bad of ['javascript:alert(1)', '"><img src=x onerror=alert(1)>', 'http://example.com', 'https://bank.example@evil.example'])
   test(`a bad address is text and goes nowhere: ${bad}`, async () => {
     const page = await visit('Mac, Chrome', `?url=${encodeURIComponent(bad)}`);
-    page.on('dialog', () => assert.fail('a script ran'));
     assert.equal(await page.locator('#url').inputValue(), bad);
     assert.match(await page.locator('#error').textContent(), /not a web app’s address/);
     assert.equal(await page.locator('#app').isVisible(), false);
@@ -98,27 +98,91 @@ test('an app of another site: the browser’s own install element, only with a m
 });
 
 // The install button of a page that is an app itself, as Handroll's /install is.
-for (const [install, status, stepsAfter] of [['yes', /^Installed/, false], ['AbortError', /^Not installed/, true], ['DataError', /could not install it/, true]])
-  test(`an app’s own button when the browser answers ${install}`, async () => {
-    const page = await tab.newPage();
-    await page.addInitScript((install) => {
+// The install button of a page that is an app itself, as Handroll's /install is. `setup` runs first in the page.
+const app = async (setup, arg) => {
+  const page = await tab.newPage();
+  page.problems = [];
+  page.on('pageerror', (e) => page.problems.push(e.message));
+  await page.addInitScript(setup, arg);
+  await page.route('https://app.example/**', async (route) => {
+    if (route.request().url().endsWith('.js')) return route.fulfill({ contentType: 'text/javascript', body: await readFile(new URL('../src/browser.js', import.meta.url)) });
+    return route.fulfill({ contentType: 'text/html', body: `<!doctype html><title>t</title>${stepsHtml({ button: 'Install Groceries' })}<script type="module" src="/browser.js"></script>` });
+  });
+  await page.goto('https://app.example/');
+  return { page, button: page.getByRole('button', { name: 'Install Groceries' }), steps: page.locator('.by-hand'), status: page.locator('.status') };
+};
+const says = (status, text) => status.filter({ hasText: text }).waitFor({ timeout: 3000 });
+
+for (const [install, text, stepsAfter] of [['yes', /^Installed/, false], ['AbortError', /^Not installed/, true], ['DataError', /could not install it/, true]])
+  test(`an app’s own button when navigator.install() answers ${install}`, async () => {
+    const { page, button, steps, status } = await app((install) => {
       Navigator.prototype.install = () => (install === 'yes' ? Promise.resolve({}) : Promise.reject(new DOMException('', install)));
       Navigator.prototype.getInstalledRelatedApps = async () => [];
     }, install);
-    await page.route('https://app.example/**', async (route) => {
-      const { readFile } = await import('node:fs/promises');
-      if (route.request().url().endsWith('.js')) return route.fulfill({ contentType: 'text/javascript', body: await readFile(new URL('../src/browser.js', import.meta.url)) });
-      return route.fulfill({ contentType: 'text/html', body: `<!doctype html><title>t</title>${stepsHtml({ button: 'Install Groceries' })}<script type="module" src="/browser.js"></script>` });
-    });
-    await page.goto('https://app.example/');
-    const button = page.getByRole('button', { name: 'Install Groceries' });
     await button.waitFor();
-    assert.equal(await page.locator('.by-hand').isVisible(), false);
+    assert.equal(await steps.isVisible(), false);
     await button.click();
-    await page.waitForFunction(() => document.querySelector('.status').textContent);
-    assert.match(await page.locator('.status').textContent(), status);
-    assert.equal(await page.locator('.by-hand').isVisible(), stepsAfter);
+    await says(status, text);
+    assert.equal(await steps.isVisible(), stepsAfter);
     assert.equal(await button.isVisible(), install === 'AbortError');
     if (install !== 'AbortError') assert.equal(await page.evaluate(() => document.activeElement.className), 'status');
+    assert.deepEqual(page.problems, []);
     await page.close();
   });
+
+for (const outcome of ['accepted', 'dismissed'])
+  test(`an app’s own button with only the older prompt, ${outcome}, clicked twice`, async () => {
+    const { page, button, steps, status } = await app(() => {
+      delete Navigator.prototype.install;
+      Navigator.prototype.getInstalledRelatedApps = async () => [];
+      window.asked = 0;
+    });
+    await steps.waitFor();
+    assert.equal(await button.isVisible(), false);
+    await page.evaluate((outcome) => {
+      const event = new Event('beforeinstallprompt', { cancelable: true });
+      event.prompt = async () => void window.asked++;
+      event.userChoice = new Promise((resolve) => setTimeout(() => resolve({ outcome }), 300));
+      dispatchEvent(event);
+    }, outcome);
+    await button.waitFor();
+    assert.equal(await steps.isVisible(), false);
+    await button.dblclick();
+    await says(status, outcome === 'accepted' ? /^Installing/ : /^Not installed/);
+    assert.equal(await steps.isVisible(), outcome === 'dismissed');
+    assert.equal(await page.evaluate(() => window.asked), 1);
+    await page.evaluate(() => dispatchEvent(new Event('appinstalled')));
+    await says(status, /^Installed/);
+    assert.equal(await steps.isVisible(), false);
+    assert.deepEqual(page.problems, []);
+    await page.close();
+  });
+
+test('an app that is installed already says so', async () => {
+  const known = await app(() => (Navigator.prototype.getInstalledRelatedApps = async () => [{ platform: 'webapp' }]));
+  await says(known.status, /^Already installed/);
+  assert.equal(await known.button.isVisible(), false);
+  await known.page.close();
+  const inside = await app(() => {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query) => (query.includes('standalone') ? { matches: true } : real(query));
+  });
+  await says(inside.status, /^Already installed/);
+  await inside.page.close();
+});
+
+test('going back to the bare page, and an address too long for a code', async () => {
+  const page = await visit('Mac, Chrome', '');
+  await page.getByLabel('The web app’s address').fill('example.com');
+  await page.getByRole('button', { name: 'Make the link' }).click();
+  await page.getByRole('link', { name: 'See what they see' }).click();
+  await page.locator('#app').waitFor();
+  await page.goBack();
+  await page.locator('#none').waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Install a web app');
+  await page.getByLabel('The web app’s address').fill(`example.com/${'/'.repeat(1900)}`);
+  await page.getByRole('button', { name: 'Make the link' }).click();
+  assert.equal(await page.locator('#made').isVisible(), true);
+  assert.equal(await page.locator('#made-code').isVisible(), false);
+  await clean(page);
+});

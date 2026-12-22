@@ -5,6 +5,7 @@ import { appAddress, asked, linkFor, manifestAddress } from '../page/address.js'
 test('an https address is taken, and a bare one means https', () => {
   assert.equal(appAddress('https://example.com/app?a=1').href, 'https://example.com/app?a=1');
   assert.equal(appAddress('  example.com ').href, 'https://example.com/');
+  assert.equal(appAddress('example.com/?next=https://x.example').host, 'example.com');
   assert.equal(appAddress('example.com:8443/x').href, 'https://example.com:8443/x');
 });
 
