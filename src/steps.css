@@ -1,33 +1,33 @@
 /* The look of the steps. It takes these from the page: --fg, --bg, --surface, --line, --muted, --accent, --on-accent. */
-.install-steps [hidden] { display: none !important; }
-.install-steps .status:empty { display: none; }
-.install-steps .checked { margin: 1.5rem 0; font-size: 0.9rem; text-align: left; }
-.install-steps .steps { list-style: none; margin: 1.5rem 0 0; padding: 0; counter-reset: step; text-align: left; }
-.install-steps .steps > li { counter-increment: step; position: relative; margin-bottom: 1.75rem; }
-.install-steps .steps > li > p:first-child { margin: 0 0 0.75rem; padding: 0.3rem 0 0 3rem; min-height: 2.25rem; font-size: 1.2rem; line-height: 1.3; }
-.install-steps .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 1.2rem; font-weight: 700; display: grid; place-items: center; }
-.install-steps .pic { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); font-size: 1.1rem; overflow: hidden; }
-.install-steps .pic > span { color: var(--muted); }
-.install-steps .pic.menu { display: grid; padding: 0.5rem; }
-.install-steps .pic.menu > span { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.9rem; }
-.install-steps .pic.round { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; padding: 0.75rem 0.25rem; font-size: 0.8rem; text-align: center; }
-.install-steps .pic.round > span { display: grid; justify-items: center; align-content: start; gap: 0.35rem; line-height: 1.2; }
-.install-steps .pic.round i { width: 3rem; height: 3rem; border-radius: 50%; background: var(--line); color: var(--fg); display: grid; place-items: center; }
-.install-steps .pic.round > .hit { background: none; color: var(--fg); outline: none; }
-.install-steps .pic.round > .hit i { background: var(--accent); color: var(--on-accent); outline: 3px solid var(--fg); outline-offset: 2px; }
-.install-steps .pic > .hit { background: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: 10px; outline: 3px solid var(--fg); outline-offset: 2px; }
-.install-steps .pic.address-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; }
-.install-steps .pic.address-bar > span { min-width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 1.4rem; background: var(--line); font-size: 1.5rem; color: var(--fg); }
-.install-steps .pic.address-bar > .address { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 0.5rem; padding: 0 0.3rem; font-size: 1rem; }
-.install-steps .pic.address-bar i { flex: 1; font-style: normal; text-align: center; }
-.install-steps .pic.address-bar b { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; }
-.install-steps .pic.address-bar > .hit, .install-steps .pic .hit { background: var(--accent); color: var(--on-accent); font-weight: 700; outline: 3px solid var(--fg); outline-offset: 2px; }
-.install-steps .pic.menu > span { justify-content: flex-start; }
-.install-steps .pic.menu > .end { justify-content: flex-end; }
-.install-steps .pic.menu .end .hit { padding: 0.35rem 1.1rem; border-radius: 1.2rem; }
-.install-steps .switch { width: 3.2rem; height: 1.8rem; margin-left: auto; border-radius: 1rem; background: radial-gradient(circle at calc(100% - 0.9rem) 50%, #fff 0.7rem, #2f9e4f 0.75rem); }
-.install-steps .steps .hint { margin: 0.75rem 0 0; }
-.install-steps .hint .glyph { width: 1.1rem; height: 1.1rem; vertical-align: -0.15rem; }
-.install-steps .other-device { display: grid; gap: 0.4rem; margin: 1.5rem 0; text-align: left; }
-.install-steps .other-device select { width: 100%; min-height: 48px; font-size: 1rem; }
-.install-steps .glyph { width: 1.6rem; height: 1.6rem; flex: none; }
+.add-to-home [hidden] { display: none !important; }
+.add-to-home .status:empty { display: none; }
+.add-to-home .checked { margin: 1.5rem 0; font-size: 0.9rem; text-align: left; }
+.add-to-home .steps { list-style: none; margin: 1.5rem 0 0; padding: 0; counter-reset: step; text-align: left; }
+.add-to-home .steps > li { counter-increment: step; position: relative; margin-bottom: 1.75rem; }
+.add-to-home .steps > li > p:first-child { margin: 0 0 0.75rem; padding: 0.3rem 0 0 3rem; min-height: 2.25rem; font-size: 1.2rem; line-height: 1.3; }
+.add-to-home .steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 1.2rem; font-weight: 700; display: grid; place-items: center; }
+.add-to-home .pic { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); font-size: 1.1rem; overflow: hidden; }
+.add-to-home .pic > span { color: var(--muted); }
+.add-to-home .pic.menu { display: grid; padding: 0.5rem; }
+.add-to-home .pic.menu > span { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.9rem; }
+.add-to-home .pic.round { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; padding: 0.75rem 0.25rem; font-size: 0.8rem; text-align: center; }
+.add-to-home .pic.round > span { display: grid; justify-items: center; align-content: start; gap: 0.35rem; line-height: 1.2; }
+.add-to-home .pic.round i { width: 3rem; height: 3rem; border-radius: 50%; background: var(--line); color: var(--fg); display: grid; place-items: center; }
+.add-to-home .pic.round > .hit { background: none; color: var(--fg); outline: none; }
+.add-to-home .pic.round > .hit i { background: var(--accent); color: var(--on-accent); outline: 3px solid var(--fg); outline-offset: 2px; }
+.add-to-home .pic > .hit { background: var(--accent); color: var(--on-accent); font-weight: 700; border-radius: 10px; outline: 3px solid var(--fg); outline-offset: 2px; }
+.add-to-home .pic.address-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; }
+.add-to-home .pic.address-bar > span { min-width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 1.4rem; background: var(--line); font-size: 1.5rem; color: var(--fg); }
+.add-to-home .pic.address-bar > .address { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 0.5rem; padding: 0 0.3rem; font-size: 1rem; }
+.add-to-home .pic.address-bar i { flex: 1; font-style: normal; text-align: center; }
+.add-to-home .pic.address-bar b { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; }
+.add-to-home .pic.address-bar > .hit, .add-to-home .pic .hit { background: var(--accent); color: var(--on-accent); font-weight: 700; outline: 3px solid var(--fg); outline-offset: 2px; }
+.add-to-home .pic.menu > span { justify-content: flex-start; }
+.add-to-home .pic.menu > .end { justify-content: flex-end; }
+.add-to-home .pic.menu .end .hit { padding: 0.35rem 1.1rem; border-radius: 1.2rem; }
+.add-to-home .switch { width: 3.2rem; height: 1.8rem; margin-left: auto; border-radius: 1rem; background: radial-gradient(circle at calc(100% - 0.9rem) 50%, #fff 0.7rem, #2f9e4f 0.75rem); }
+.add-to-home .steps .hint { margin: 0.75rem 0 0; }
+.add-to-home .hint .glyph { width: 1.1rem; height: 1.1rem; vertical-align: -0.15rem; }
+.add-to-home .other-device { display: grid; gap: 0.4rem; margin: 1.5rem 0; text-align: left; }
+.add-to-home .other-device select { width: 100%; min-height: 48px; font-size: 1rem; }
+.add-to-home .glyph { width: 1.6rem; height: 1.6rem; flex: none; }

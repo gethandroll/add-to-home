@@ -15,6 +15,7 @@ main, footer { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1.25rem; }
 footer { padding-top: 0; color: var(--muted); font-size: 0.95rem; }
 h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0 0 0.75rem; }
 h1 { font-size: 2.1rem; }
+.host, #made-host { overflow-wrap: anywhere; }
 h1 .host { display: block; font-size: 1.5rem; }
 h2 { font-size: 1.35rem; }
 h3 { font-size: 1.15rem; }
@@ -23,11 +24,11 @@ a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickn
 .muted { color: var(--muted); }
 :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 [tabindex='-1']:focus { outline: none; }
-section, .install-steps { margin-bottom: 2.5rem; }
-.install-steps section { margin-bottom: 0; }
+section, .add-to-home { margin-bottom: 2.5rem; }
+.add-to-home section { margin-bottom: 0; }
 .maker { border-top: 1px solid var(--line); padding-top: 2.5rem; }
 #none { margin-bottom: 0; }
-#none ~ .install-steps[hidden] + #phone[hidden] + .maker { border: 0; padding-top: 1rem; }
+#none ~ .add-to-home[hidden] + #phone[hidden] + .maker { border: 0; padding-top: 1rem; }
 label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
 input, select { width: 100%; min-height: 48px; padding: 0.6rem 0.8rem; font: inherit; color: inherit; background: var(--bg); border: 2px solid var(--field-line); border-radius: 10px; }
 input[aria-invalid] { border-color: var(--error); }

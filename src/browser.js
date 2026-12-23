@@ -119,4 +119,4 @@ function offer(button, status, byHand) {
   });
 }
 
-if (globalThis.document) for (const root of document.querySelectorAll('.install-steps')) start(root);
+if (globalThis.document) for (const root of document.querySelectorAll('.add-to-home')) start(root);

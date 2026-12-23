@@ -1,16 +1,18 @@
-# install-steps
+# add-to-home
 
-How to install a web app, step by step, for the browser in use. Two things share one set of steps:
+How to add a web app to a home screen, or install it on a computer, step by step, for the browser in use. Two things share one set of steps:
 
 - **A package** for a web app's own install page, used from a tag of this repository, not from npm. No dependencies at run time.
 - **A page** where anyone pastes a web app's address and gets a link and a QR code. Whoever opens it sees the steps for their device.
 
 ## The page
 
-The page has no public address yet: host it yourself. `pnpm build` writes the files to `dist/`. The page relies on the headers in `dist/_headers`. Cloudflare and Netlify read that file; on any other host, set the same headers yourself. To try it here, run `pnpm install && pnpm start` and open the address it prints.
+It is made for `https://handroll.app/add-to-home`, and works at any other address. To host your own, `pnpm build` writes the files to `dist/`. The page relies on the headers in `dist/_headers`. Cloudflare and Netlify read that file; on any other host, set the same headers yourself. To try it here, run `pnpm install && pnpm start` and open the address it prints.
 
-- `?url=https://example.com` opens it for that app. The address then reaches the server the page is on, as part of asking for the page, and may be in its logs.
-- `#url=https://example.com` does the same, and browsers do not send that part to the server. The links the page makes use it.
+To build it into a site of yours, `pageFiles({ at: '/add-to-home/' })` from `add-to-home/page/build.js` gives the files, with `at` the path you serve them under, and `HEADERS` from `add-to-home/page/headers.js` gives the headers. That needs `esbuild` and `uqr` installed.
+
+- `https://handroll.app/add-to-home?url=https://example.com` opens it for that app. The address then reaches the server the page is on, as part of asking for the page, and may be in its logs.
+- `https://handroll.app/add-to-home#url=https://example.com` does the same, and browsers do not send that part to the server. The links the page makes use it.
 - `manifest=` adds the address of the app's manifest, on the same host. Chrome and Edge on a computer can then install the app from the page.
 - Only https addresses are taken. The page shows the app's whole host, never opens it by itself, and stores nothing. Its script sends the address nowhere, and `dist/_headers` lets it load files from its own host only.
 - One thing leaves the page: where the browser draws its own install button, pressing it makes the browser fetch the app's manifest from the app's host. That is why the policy has `manifest-src https:`.
@@ -20,20 +22,21 @@ The page has no public address yet: host it yourself. `pnpm build` writes the fi
 Add it to your `package.json`, pinned to a tag:
 
 ```json
-"dependencies": { "install-steps": "github:gethandroll/install-steps#v0.1.4" }
+"dependencies": { "add-to-home": "github:gethandroll/add-to-home#v0.2.0" }
 ```
 
 ```js
-import { stepsHtml } from 'install-steps';
+import { stepsHtml } from 'add-to-home';
 
 stepsHtml({ button: 'Install Groceries', wrong: 'mailto:help@example.com?subject=' });
 ```
 
-Put the HTML in a page that also loads `install-steps/steps.css` and `install-steps/browser.js` (a module). The styles take `--fg`, `--bg`, `--surface`, `--line`, `--muted`, `--accent` and `--on-accent` from the page. 
+Put the HTML in a page that also loads `add-to-home/steps.css` and `add-to-home/browser.js` (a module). The styles take `--fg`, `--bg`, `--surface`, `--line`, `--muted`, `--accent` and `--on-accent` from the page.
+
 - `button`: the words of the install button. Leave it out on a page that is not the app itself.
 - `wrong`: where "These steps are wrong" goes, as the start of a link: a `mailto:` ending in `?subject=`, or an issue form ending in `?title=`. The set's name and date are added to its end, encoded. Leave it out for no link.
 
-The script sets `data-on="computer"` or `data-on="phone"` on `.install-steps`.
+The script sets `data-on="computer"` or `data-on="phone"` on `.add-to-home`.
 
 ### The install button
 
@@ -62,7 +65,7 @@ For another site's app the manifest must open without signing in and without a r
 
 Every set in `src/sets.js` has its `sources`, the day it was last `checked` against them, and `confirmedBy`: `maker` when the browser's own maker says so, `reported` when only others do. `unconfirmed` names a step the sources do not have, or a source we could not read whole. When you change a set, read its sources again and change the day.
 
-The sets were compared with written guides. No one has yet followed any of them on a real phone or computer, and the pictures are drawn from the guides.
+`followed` says where someone did every tap. So far that is one set: iPhone with iOS 27, in Apple's simulator, where every step, label and icon matched. The other sets were only compared with written guides, and their pictures are drawn from those. No set has yet been followed on a real phone.
 
 `pnpm test` runs the guess on 26 browser names, the address rules, the page in Chromium with its real headers, and axe. It needs Chromium once: `pnpm exec playwright install chromium`.
 

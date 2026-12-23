@@ -37,8 +37,8 @@ ${older ? `<p class="hint muted">An older iOS has no such switch: tap <strong>Ad
  * Each kind of browser whose taps differ, under the id `guess` in browser.js gives it. `checked` is the day someone last
  * compared the words with `sources`. `confirmedBy` is 'maker' when the browser's own maker says so on a page we read, and
  * 'reported' when we have only other people's word for it. `unconfirmed` names what the sources do not say, or how we read them.
+ * `followed` says where and when someone did every tap; a set without it has only been read.
  */
-const VIEW_MORE = 'View More. Apple’s guide for iPhone says to scroll down the list; its guide for iPad has View More.';
 
 /** @type {import("./index.js").StepSet[]} */
 export const SETS = [
@@ -47,7 +47,7 @@ export const SETS = [
     name: 'iPhone with iOS 27, Safari',
     checked: '2026-12-22',
     confirmedBy: 'maker',
-    unconfirmed: VIEW_MORE,
+    followed: 'Safari in Apple’s iOS 27.3 simulator, 2026-12-22, light and dark, in the Compact layout. In Bottom and Top, only that Share is on the screen.',
     sources: ['https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27'],
     html: `<ol class="steps">
 <li><p>Tap <strong>the three lines</strong> at the left of the address.</p>${bar(side('‹'), address(hit(PAGE_MENU_ICON), RELOAD_ICON), side(TABS_ICON))}${SHARE_SHOWN}</li>
@@ -58,7 +58,7 @@ ${SHARE_IN_MENU}${sheet(false)}</ol>`,
     name: 'iPhone with iOS 26, Safari',
     checked: '2026-12-22',
     confirmedBy: 'maker',
-    unconfirmed: VIEW_MORE,
+    unconfirmed: 'View More. Apple’s guide for iPhone says to scroll down the list; its guide for iPad has View More.',
     sources: ['https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/26/ios/26'],
     html: `<ol class="steps">
 <li><p>Tap <strong>⋯</strong> at the right of the address.</p>${bar(side('‹'), address('', RELOAD_ICON), `<span class="hit">⋯</span>`)}${SHARE_SHOWN}</li>

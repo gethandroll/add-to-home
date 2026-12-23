@@ -10,7 +10,7 @@ for (const b of BROWSERS) test(`${b.name} sees ${b.set}`, () => assert.equal(gue
 
 test('a step the maker does not have is named, and has another way', () => {
   for (const set of SETS.filter((s) => s.html.includes('Tap <strong>View More'))) assert.match(set.html, /No <strong>View More<\/strong>\? Scroll down/, set.id);
-  for (const id of ['ios26', 'ios27']) assert.match(SETS.find((s) => s.id === id).unconfirmed, /^View More/);
+  assert.match(SETS.find((s) => s.id === 'ios26').unconfirmed, /^View More/);
 });
 
 test('every set is guessed for some browser, and says where it is from and when it was checked', () => {
