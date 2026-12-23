@@ -4,6 +4,7 @@ import { appAddress, asked, linkFor, manifestAddress } from './address.js';
 
 const $ = (id) => document.getElementById(id);
 const steps = document.querySelector('.add-to-home');
+const TITLE = document.title;
 const phone = steps.dataset.on === 'phone';
 if (phone) {
   $('verb').textContent = 'Add';
@@ -63,7 +64,7 @@ function read() {
   $('app').hidden = steps.hidden = !app;
   $('none').hidden = !!app;
   if (!app) {
-    document.title = 'Add an app to your home screen';
+    document.title = TITLE;
     return;
   }
   document.title = phone ? `Add ${app.host} to your home screen` : `Install ${app.host}`;

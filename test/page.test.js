@@ -218,6 +218,7 @@ test('going back to the bare page, and an address too long for a code', async ()
   await page.goBack();
   await page.locator('#none').waitFor();
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Add an app to your home screen');
+  assert.match(await page.title(), /^Add to Home Screen/);
   await page.getByLabel('The web app’s address').fill(`example.com/${'/'.repeat(1900)}`);
   await page.getByRole('button', { name: 'Make the link' }).click();
   assert.equal(await page.locator('#made').isVisible(), true);

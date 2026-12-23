@@ -1,6 +1,6 @@
 # add-to-home
 
-How to add a web app to a home screen, or install it on a computer, step by step, for the browser in use. Two things share one set of steps:
+Where **Add to Home Screen** is in the browser in use, and how to put a web app in a computer's Dock or taskbar, step by step. Two things share one set of steps:
 
 - **A package** for a web app's own install page, used from a tag of this repository, not from npm. No dependencies at run time.
 - **A page** where anyone pastes a web app's address and gets a link and a QR code. Whoever opens it sees the steps for their device.
