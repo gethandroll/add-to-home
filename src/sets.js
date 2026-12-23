@@ -21,7 +21,7 @@ const menu = (rows, on, after = []) =>
   `<div class="pic menu" aria-hidden="true">${rows.map(side).join('')}<span class="hit">${on}</span>${after.map(side).join('')}</div>`;
 
 // An iPhone set to Safari's Bottom or Top tab layout has Share on the screen, and no page can tell.
-const SHARE_SHOWN = `<p class="hint muted">Is ${SHARE_ICON} already on the screen? Tap it and skip step 2. Has the bar shrunk? Tap the address first.</p>`;
+const SHARE_SHOWN = `<p class="hint muted">Is ${SHARE_ICON} <strong>Share</strong> already on the screen? Tap it and skip step 2. Has the bar shrunk? Tap the address first.</p>`;
 const SHARE_IN_MENU = `<li><p>Tap <strong>Share</strong>, near the top of the menu.</p>${menu([], `${SHARE_ICON}Share`)}</li>`;
 // The share sheet, the same from every browser and every iOS since 26.
 const sheet = (older) => `<li><p>Tap <strong>View More</strong>, the last of the round buttons.</p>
@@ -97,6 +97,26 @@ ${sheet(true)}</ol>`,
 <li><p>Open the browser’s menu, <strong>⋮</strong> or <strong>☰</strong>.</p>${bar(address(), `<span class="hit">☰</span>`)}</li>
 <li><p>Tap <strong>Install</strong>. In Samsung Internet, tap <strong>Add page to</strong>, then <strong>Home screen</strong>.</p>${menu([], 'Install')}</li>
 <li><p>Tap <strong>Add</strong> or <strong>Install</strong>.</p></li></ol>`,
+  },
+  {
+    id: 'any-menu',
+    name: 'Android or Linux, any browser',
+    checked: '2026-12-22',
+    confirmedBy: 'reported',
+    unconfirmed: 'Which words DuckDuckGo, Opera and the Xiaomi browser use today: nothing current says. The words are those of Chrome, Edge, Brave and Samsung Internet.',
+    sources: [
+      'https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DAndroid',
+      'https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DDesktop',
+      'https://www.tomsguide.com/phones/you-can-add-a-website-shortcut-to-your-android-home-screen-heres-how',
+      'https://mspoweruser.com/how-to-install-progressive-web-apps-in-microsoft-edge-for-android',
+    ],
+    html: `<p>Each browser has this in another place. The surest way: <strong>Open this page in Chrome</strong>, if you are not in it.</p>
+<ol class="steps">
+<li><p>Open the browser’s menu: <strong>⋮</strong>, <strong>☰</strong> or <strong>…</strong>, at the top or bottom of the screen.</p></li>
+<li><p>Choose the one of these you find.</p>
+<ul><li><strong>Install and create shortcut</strong>, or <strong>Install app</strong></li><li><strong>Add to Home screen</strong>, or <strong>Add to phone</strong></li><li><strong>Add page to</strong>, then <strong>Home screen</strong></li><li><strong>Cast, save, and share</strong>, then <strong>Install page as app</strong></li></ul>
+<p class="hint muted">None of them? This browser may not be able to install apps. Use Chrome.</p></li>
+<li><p>Choose <strong>Install</strong> or <strong>Add</strong>.</p></li></ol>`,
   },
   {
     id: 'chromium',

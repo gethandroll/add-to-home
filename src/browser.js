@@ -1,27 +1,36 @@
 // Runs in the page: guesses the browser, shows its steps, and offers the browser's own install where there is one.
 // It stores nothing and sends nothing. Self-contained, so a page may load it as a file or inline it as a module.
 
-// Browsers on an iPhone that are not Safari but say "Safari/" too.
-const OTHER_IOS = /CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|Ddg|Brave|YaBrowser/;
+// The whole end of the name Safari and Chrome give. Every other browser that says "Safari/" or "Chrome/" adds its own to it.
+const SAFARI = /\) Version\/[\d.]+ (Mobile\/\w+ )?Safari\/[\d.]+$/;
+const CHROME = /\) Chrome\/[\d.]+ (Mobile )?Safari\/[\d.]+$/;
 // Apps that open links in a view of their own and name themselves. From inapp-spy, by way of pwa-install.
 const APPS = /\bFB[\w_]+\/|Instagram|\bLine\/|MicroMessenger\/|Barcelona|musical_ly|Bytedance|Snapchat|LinkedInApp|\bGSA\/|\b(WAiOS|WA4A)\/|\bReddit\/|Twitter/i;
 
 /**
  * The id of the set for this browser. Only its name tells most of this; whether it can install by itself is asked of it.
+ * Exact steps go only to a browser known for sure, and general ones to the rest: wrong steps are worse than general ones.
  * Safari has said "iPhone OS 18" since iOS 26 whatever it runs, so the system is told by a CSS feature that came with it:
  * `text-wrap: pretty` with 26, `revert-rule` with 27. The test is pwa-install's. An iPad says it is a Mac, with a touch screen.
  */
-export function guess({ ua, touch, prompt, supports }) {
+export function guess({ ua, touch, prompt, supports, brands = [] }) {
   const iphone = /iPhone|iPod/.test(ua);
   if (iphone || /iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) {
     if (!/Safari\//.test(ua) || APPS.test(ua)) return 'in-app';
-    if (!iphone || OTHER_IOS.test(ua)) return 'share';
+    if (!iphone || !SAFARI.test(ua)) return 'share';
     return supports('background', 'revert-rule') ? 'ios27' : supports('text-wrap', 'pretty') ? 'ios26' : 'share';
   }
-  if (/Android/.test(ua)) return /; wv\)/.test(ua) || APPS.test(ua) ? 'in-app' : /SamsungBrowser|Firefox/.test(ua) ? 'android-menu' : 'android';
+  if (/Android/.test(ua)) {
+    if (/; wv\)/.test(ua) || APPS.test(ua)) return 'in-app';
+    if (/SamsungBrowser|Firefox/.test(ua)) return 'android-menu';
+    // Brave gives Chrome's name and has its menu elsewhere. The list of brands tells them apart, where there is one.
+    return CHROME.test(ua) && (!brands.length || brands.includes('Google Chrome')) ? 'android' : 'any-menu';
+  }
+  // An Android browser set to ask for computer sites, as tablets often are, and a Linux laptop with a touch screen say the same.
+  if (/X11/.test(ua) && !/CrOS/.test(ua) && touch > 0) return 'any-menu';
   if (prompt) return 'chromium';
   if (/Firefox/.test(ua)) return /Windows/.test(ua) ? 'firefox-windows' : 'none';
-  return /Macintosh/.test(ua) && /Safari\//.test(ua) ? 'mac-safari' : 'none';
+  return /Macintosh/.test(ua) && SAFARI.test(ua) ? 'mac-safari' : 'none';
 }
 
 const NO = 'Not installed. You can still install it by hand:';
@@ -34,10 +43,12 @@ function start(root) {
     ua: navigator.userAgent,
     touch: navigator.maxTouchPoints,
     prompt: 'onbeforeinstallprompt' in window,
+    brands: navigator.userAgentData?.brands.map(({ brand }) => brand),
     supports: (property, value) => CSS.supports(property, value),
   });
   // For the page's own stylesheet and script: a page may show a code to scan with a phone, say, only on a computer.
-  root.dataset.on = COMPUTER.includes(here) ? 'computer' : 'phone';
+  // 'either' is a browser that does not say which it is on.
+  root.dataset.on = COMPUTER.includes(here) ? 'computer' : here === 'any-menu' && !/Android/.test(navigator.userAgent) ? 'either' : 'phone';
   const show = () => {
     for (const set of byHand.querySelectorAll('[data-set]')) set.hidden = set.dataset.set !== pick.value;
   };

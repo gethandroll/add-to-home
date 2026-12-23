@@ -7,12 +7,12 @@ Where **Add to Home Screen** is in the browser in use, and how to put a web app 
 
 ## The page
 
-It is made for `https://handroll.app/add-to-home`, and works at any other address. To host your own, `pnpm build` writes the files to `dist/`. The page relies on the headers in `dist/_headers`. Cloudflare and Netlify read that file; on any other host, set the same headers yourself. To try it here, run `pnpm install && pnpm start` and open the address it prints.
+It works at any address. To host your own, `pnpm build` writes the files to `dist/`. The page relies on the headers in `dist/_headers`. Cloudflare and Netlify read that file; on any other host, set the same headers yourself. To try it here, run `pnpm install && pnpm start` and open the address it prints.
 
 To build it into a site of yours, `pageFiles({ at: '/add-to-home/' })` from `add-to-home/page/build.js` gives the files, with `at` the path you serve them under, and `HEADERS` from `add-to-home/page/headers.js` gives the headers. That needs `esbuild` and `uqr` installed.
 
-- `https://handroll.app/add-to-home?url=https://example.com` opens it for that app. The address then reaches the server the page is on, as part of asking for the page, and may be in its logs.
-- `https://handroll.app/add-to-home#url=https://example.com` does the same, and browsers do not send that part to the server. The links the page makes use it.
+- `?url=https://example.com` on the page's address opens it for that app. The address then reaches the server the page is on, as part of asking for the page, and may be in its logs.
+- `#url=https://example.com` does the same, and browsers do not send that part to the server. The links the page makes use it.
 - `manifest=` adds the address of the app's manifest, on the same host. Chrome and Edge on a computer can then install the app from the page.
 - Only https addresses are taken. The page shows the app's whole host, never opens it by itself, and stores nothing. Its script sends the address nowhere, and `dist/_headers` lets it load files from its own host only.
 - One thing leaves the page: where the browser draws its own install button, pressing it makes the browser fetch the app's manifest from the app's host. That is why the policy has `manifest-src https:`.
@@ -22,7 +22,7 @@ To build it into a site of yours, `pageFiles({ at: '/add-to-home/' })` from `add
 Add it to your `package.json`, pinned to a tag:
 
 ```json
-"dependencies": { "add-to-home": "github:gethandroll/add-to-home#v0.2.1" }
+"dependencies": { "add-to-home": "github:gethandroll/add-to-home#v0.2.2" }
 ```
 
 ```js
@@ -36,7 +36,7 @@ Put the HTML in a page that also loads `add-to-home/steps.css` and `add-to-home/
 - `button`: the words of the install button. Leave it out on a page that is not the app itself.
 - `wrong`: where "These steps are wrong" goes, as the start of a link: a `mailto:` ending in `?subject=`, or an issue form ending in `?title=`. The set's name and date are added to its end, encoded. Leave it out for no link.
 
-The script sets `data-on="computer"` or `data-on="phone"` on `.add-to-home`.
+The script sets `data-on` on `.add-to-home`: `computer`, `phone`, or `either` where the browser does not say which it is on.
 
 ### The install button
 
@@ -63,11 +63,11 @@ For another site's app the manifest must open without signing in and without a r
 
 ## Keeping the steps right
 
-Every set in `src/sets.js` has its `sources`, the day it was last `checked` against them, and `confirmedBy`: `maker` when the browser's own maker says so, `reported` when only others do. `unconfirmed` names a step the sources do not have, or a source we could not read whole. When you change a set, read its sources again and change the day.
+Every set in `src/sets.js` has its `sources`, the day it was last `checked` against them, and `confirmedBy`: `maker` when the browser's own maker says so, `reported` when only others do. `unconfirmed` names a step the sources do not have, or a source we could not read whole. A browser gets exact steps only when its name leaves no doubt. Any other gets the general set, `any-menu` on Android and Linux, because wrong steps are worse than general ones. When you change a set, read its sources again and change the day.
 
 `followed` says where someone did every tap. So far that is one set: iPhone with iOS 27, in Apple's simulator, where every step, label and icon matched. The other sets were only compared with written guides, and their pictures are drawn from those. No set has yet been followed on a real phone.
 
-`pnpm test` runs the guess on 26 browser names, the address rules, the page in Chromium with its real headers, and axe. It needs Chromium once: `pnpm exec playwright install chromium`.
+`pnpm test` runs the guess on 36 browser names, the address rules, the page in Chromium with its real headers, and axe. It needs Chromium once: `pnpm exec playwright install chromium`.
 
 ## Credit
 

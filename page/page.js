@@ -42,7 +42,7 @@ function offerInstall(manifest) {
   // The browser refuses its button for a time while it is new or out of sight. For any other reason, it stays refused.
   const offer = () => {
     const refused = !button.isValid && !/^$|^intersection|^recently/.test(button.invalidReason);
-    $('install-offer').textContent = refused ? 'This browser will not install it from here. Install it by hand, below.' : 'This browser can install it from here.';
+    $('install-offer').textContent = refused ? 'This browser will not install it from here. Install it by hand, below.' : 'This browser can install it from here. Check the address first: anyone can make a link like this.';
   };
   button.addEventListener('validationstatuschange', offer);
   offer();
@@ -73,7 +73,7 @@ function read() {
   $('open-address').textContent = app.href;
   offerInstall(manifestAddress(manifest, app));
   const link = linkFor(location.href, app, manifestAddress(manifest, app));
-  $('phone').hidden = phone || link.length > CODE_LIMIT;
+  $('phone').hidden = steps.dataset.on !== 'computer' || link.length > CODE_LIMIT;
   drawCode($('phone-code'), link);
 }
 

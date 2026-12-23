@@ -17,8 +17,16 @@ export const BROWSERS = [
   { name: 'iPhone, Instagram', ua: iphone('Mobile/23C55 Instagram 455.0.0.0'), touch: 5, ios: 27, set: 'in-app' },
   { name: 'iPhone, Line', ua: iphone('Mobile/23C55 Safari Line/15.0'), touch: 5, ios: 27, set: 'in-app' },
   { name: 'iPhone, Google app', ua: safari('GSA/390.0'), touch: 5, ios: 27, set: 'in-app' },
-  { name: 'Android, Chrome', ua: `${ANDROID} Chrome/157.0.0.0 Mobile Safari/537.36`, touch: 5, prompt: true, set: 'android' },
-  { name: 'Android, Edge', ua: `${ANDROID} Chrome/157.0.0.0 Mobile Safari/537.36 EdgA/157.0.0.0`, touch: 5, prompt: true, set: 'android' },
+  { name: 'Android, Chrome', ua: `${ANDROID} Chrome/157.0.0.0 Mobile Safari/537.36`, touch: 5, prompt: true, brands: ['Google Chrome', 'Chromium'], set: 'android' },
+  { name: 'Android, Edge', ua: `${ANDROID} Chrome/157.0.0.0 Mobile Safari/537.36 EdgA/157.0.0.0`, touch: 5, prompt: true, set: 'any-menu' },
+  { name: 'Android, Opera', ua: `${ANDROID} Chrome/157.0.0.0 Mobile Safari/537.36 OPR/95.0.0.0`, touch: 5, prompt: true, set: 'any-menu' },
+  { name: 'Android, DuckDuckGo', ua: `${ANDROID} Version/4.0 Chrome/157.0.0.0 Mobile DuckDuckGo/5 Safari/537.36`, touch: 5, set: 'any-menu' },
+  { name: 'Android, DuckDuckGo, its newer name', ua: `${ANDROID} Chrome/157.0.0.0 Mobile Safari/537.36 Ddg/16.4`, touch: 5, set: 'any-menu' },
+  { name: 'Android, the Xiaomi browser', ua: `${ANDROID} Version/4.0 Chrome/136.0.0.0 Mobile Safari/537.36 XiaoMi/MiuiBrowser/14.30.0`, touch: 5, set: 'any-menu' },
+  { name: 'Android, Brave', ua: `${ANDROID} Chrome/157.0.0.0 Mobile Safari/537.36`, touch: 5, prompt: true, brands: ['Chromium', 'Brave'], set: 'any-menu' },
+  { name: 'Android tablet asking for computer sites, Chrome', ua: `${M}(X11; Linux x86_64) ${C} Chrome/157.0.0.0 Safari/537.36`, touch: 5, prompt: true, set: 'any-menu' },
+  { name: 'Android asking for computer sites, Samsung Internet', ua: `${M}(X11; Linux x86_64) ${C} SamsungBrowser/29.0 Chrome/136.0.0.0 Safari/537.36`, touch: 5, prompt: true, set: 'any-menu' },
+  { name: 'Android asking for computer sites, Firefox', ua: `${M}(X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0`, touch: 5, set: 'any-menu' },
   { name: 'Android, Samsung Internet', ua: `${ANDROID} SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36`, touch: 5, prompt: true, set: 'android-menu' },
   { name: 'Android, Firefox', ua: `${M}(Android 16; Mobile; rv:152.0) Gecko/152.0 Firefox/152.0`, touch: 5, set: 'android-menu' },
   { name: 'Android, an app’s own view', ua: `${M}(Linux; Android 16; Pixel 9; wv) ${C} Version/4.0 Chrome/157.0.0.0 Mobile Safari/537.36`, touch: 5, set: 'in-app' },
@@ -27,7 +35,9 @@ export const BROWSERS = [
   { name: 'Windows with a touch screen, Chrome', ua: `${M}${WIN} ${C} Chrome/157.0.0.0 Safari/537.36`, touch: 10, prompt: true, set: 'chromium' },
   { name: 'Mac, Chrome', ua: `${M}${MAC} ${C} Chrome/157.0.0.0 Safari/537.36`, touch: 0, prompt: true, set: 'chromium' },
   { name: 'ChromeOS', ua: `${M}(X11; CrOS x86_64 14541.0.0) ${C} Chrome/157.0.0.0 Safari/537.36`, touch: 0, prompt: true, set: 'chromium' },
+  { name: 'Linux, Chrome', ua: `${M}(X11; Linux x86_64) ${C} Chrome/157.0.0.0 Safari/537.36`, touch: 0, prompt: true, set: 'chromium' },
   { name: 'Mac, Safari', ua: `${M}${MAC} ${K} Version/27.2 Safari/605.1.15`, touch: 0, set: 'mac-safari' },
+  { name: 'Mac, DuckDuckGo', ua: `${M}${MAC} ${K} Version/27.2 Safari/605.1.15 Ddg/27.2`, touch: 0, set: 'none' },
   { name: 'Windows, Firefox', ua: `${M}(Windows NT 10.0; Win64; x64; rv:152.0) Gecko/20100101 Firefox/152.0`, touch: 0, set: 'firefox-windows' },
   { name: 'Mac, Firefox', ua: `${M}(Macintosh; Intel Mac OS X 10.15; rv:152.0) Gecko/20100101 Firefox/152.0`, touch: 0, set: 'none' },
   { name: 'Linux, Firefox', ua: `${M}(X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0`, touch: 0, set: 'none' },
@@ -38,12 +48,13 @@ export const browser = (name) => BROWSERS.find((b) => b.name === name);
 export async function open(chromium, b, address, { width = 390, height = 844, dark = false, install = 'none' } = {}) {
   const context = await chromium.newContext({ viewport: { width, height }, deviceScaleFactor: 2, userAgent: b.ua, hasTouch: b.touch > 0, colorScheme: dark ? 'dark' : 'light' });
   await context.addInitScript(
-    ({ touch, prompt, ios, install }) => {
+    ({ touch, prompt, ios, brands = [], install }) => {
       const drop = (from, key) => {
         while (from && !Object.hasOwn(from, key)) from = Object.getPrototypeOf(from);
         if (from) Reflect.deleteProperty(from, key);
       };
       Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => touch });
+      Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => ({ brands: brands.map((brand) => ({ brand })) }) });
       if (!prompt) drop(window, 'onbeforeinstallprompt');
       drop(window, 'HTMLInstallElement');
       drop(navigator, 'install');

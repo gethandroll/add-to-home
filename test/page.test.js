@@ -84,6 +84,39 @@ test('a phone is told about its home screen, and a long or look-alike host shows
   }
 });
 
+test('under the button that opens the app, the page says nobody checked it', async () => {
+  for (const name of ['iPhone, Safari 27', 'Mac, Chrome']) {
+    const page = await visit(name, APP);
+    assert.match(await page.locator('p:has(> #open) + p').innerText(), /^Anyone can make a link like this/);
+    await clean(page);
+  }
+});
+
+test('on what may be a phone or a computer, the page takes no side', async () => {
+  const page = await visit('Android tablet asking for computer sites, Chrome', APP);
+  assert.equal(await page.locator('.add-to-home').getAttribute('data-on'), 'either');
+  assert.equal(await page.title(), 'Install groceries.example.com');
+  await clean(page);
+});
+
+test('with text at 200% on a phone, the pictures keep every button whole and apart', async () => {
+  for (const { name } of BROWSERS.filter((b) => b.touch)) {
+    const page = await visit(name, APP);
+    await page.evaluate(() => (document.documentElement.style.fontSize = '34px'));
+    const bad = await page.locator('.pic:visible').evaluateAll((pics) =>
+      pics.flatMap((pic) => {
+        const boxes = [...pic.querySelectorAll('.glyph, .address > i')].map((e) => e.getBoundingClientRect());
+        const edge = pic.getBoundingClientRect();
+        const out = pic.scrollWidth > pic.clientWidth || boxes.some((b) => b.right > edge.right || b.left < edge.left);
+        const meet = boxes.some((a, i) => boxes.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+        return out || meet ? [pic.className + (out ? ' cut' : ' overlap')] : [];
+      }),
+    );
+    assert.deepEqual(bad, [], name);
+    await page.context().close();
+  }
+});
+
 test('served somewhere else, the page asks for its files there', async () => {
   const { 'index.html': html } = await pageFiles({ at: '/add-to-home/', home: '/' });
   assert.match(html, /Made by <a href="\/">Handroll/);
