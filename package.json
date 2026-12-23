@@ -1,6 +1,6 @@
 {
   "name": "add-to-home",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Where Add to Home Screen is in each browser, and how to put a web app in a computer's Dock or taskbar, step by step.",
   "license": "MIT",

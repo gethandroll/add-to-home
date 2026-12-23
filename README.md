@@ -22,7 +22,7 @@ To build it into a site of yours, `pageFiles({ at: '/add-to-home/' })` from `add
 Add it to your `package.json`, pinned to a tag:
 
 ```json
-"dependencies": { "add-to-home": "github:gethandroll/add-to-home#v0.2.0" }
+"dependencies": { "add-to-home": "github:gethandroll/add-to-home#v0.2.1" }
 ```
 
 ```js

@@ -85,7 +85,8 @@ test('a phone is told about its home screen, and a long or look-alike host shows
 });
 
 test('served somewhere else, the page asks for its files there', async () => {
-  const { 'index.html': html } = await pageFiles({ at: '/add-to-home/' });
+  const { 'index.html': html } = await pageFiles({ at: '/add-to-home/', home: '/' });
+  assert.match(html, /Made by <a href="\/">Handroll/);
   for (const file of ['icon.svg', 'page.css', 'page.js']) assert.match(html, new RegExp(`="/add-to-home/${file}"`));
   assert.doesNotMatch(html, /="(icon|page)\./);
 });
