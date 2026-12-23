@@ -26,7 +26,7 @@ const SHARE_IN_MENU = `<li><p>Tap <strong>Share</strong>, near the top of the me
 // The share sheet, the same from every browser and every iOS since 26.
 const sheet = (older) => `<li><p>Tap <strong>View More</strong>, the last of the round buttons.</p>
 <div class="pic round" aria-hidden="true"><span><i>${COPY_ICON}</i>Copy</span><span><i>${BOOKMARK_ICON}</i>Add to Bookmarks</span><span><i>${READ_ICON}</i>Add to Reading List</span><span class="hit"><i>${MORE_ICON}</i>View More</span></div>
-${older ? `<p class="hint muted">No <strong>View More</strong>? Scroll down the list instead.</p>` : ''}</li>
+<p class="hint muted">No <strong>View More</strong>? Scroll down the list instead.</p></li>
 <li><p>Tap <strong>Add to Home Screen</strong>.</p>${menu(['Add to Favorites', 'Find on Page'], `${ADD_ICON}Add to Home Screen`)}
 <p class="hint muted">Not in the list? Scroll to its end, tap <strong>Edit Actions</strong> and add it. Still missing? This page is inside another app: open it in Safari.</p></li>
 <li><p>Leave <strong>Open as Web App</strong> on, and tap <strong>Add</strong>.</p>
@@ -36,8 +36,10 @@ ${older ? `<p class="hint muted">An older iOS has no such switch: tap <strong>Ad
 /*
  * Each kind of browser whose taps differ, under the id `guess` in browser.js gives it. `checked` is the day someone last
  * compared the words with `sources`. `confirmedBy` is 'maker' when the browser's own maker says so on a page we read, and
- * 'reported' when we have only other people's word for it.
+ * 'reported' when we have only other people's word for it. `unconfirmed` names what the sources do not say, or how we read them.
  */
+const VIEW_MORE = 'View More. Apple’s guide for iPhone says to scroll down the list; its guide for iPad has View More.';
+
 /** @type {import("./index.js").StepSet[]} */
 export const SETS = [
   {
@@ -45,6 +47,7 @@ export const SETS = [
     name: 'iPhone with iOS 27, Safari',
     checked: '2026-12-22',
     confirmedBy: 'maker',
+    unconfirmed: VIEW_MORE,
     sources: ['https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27'],
     html: `<ol class="steps">
 <li><p>Tap <strong>the three lines</strong> at the left of the address.</p>${bar(side('‹'), address(hit(PAGE_MENU_ICON), RELOAD_ICON), side(TABS_ICON))}${SHARE_SHOWN}</li>
@@ -55,6 +58,7 @@ ${SHARE_IN_MENU}${sheet(false)}</ol>`,
     name: 'iPhone with iOS 26, Safari',
     checked: '2026-12-22',
     confirmedBy: 'maker',
+    unconfirmed: VIEW_MORE,
     sources: ['https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/26/ios/26'],
     html: `<ol class="steps">
 <li><p>Tap <strong>⋯</strong> at the right of the address.</p>${bar(side('‹'), address('', RELOAD_ICON), `<span class="hit">⋯</span>`)}${SHARE_SHOWN}</li>
@@ -80,7 +84,7 @@ ${sheet(true)}</ol>`,
     html: `<ol class="steps">
 <li><p>Tap <strong>⋮</strong> at the top right of the screen.</p>${bar(address(), `<span class="hit">⋮</span>`)}</li>
 <li><p>Tap <strong>Install and create shortcut</strong>.</p>${menu(['Share…', 'Find in page'], 'Install and create shortcut', ['Translate…'])}
-<p class="hint muted">An older Chrome calls it <strong>Install app</strong>. Neither is there? This page is inside another app: choose <strong>Open in browser</strong> from that app’s menu first.</p></li>
+<p class="hint muted">An older Chrome calls it <strong>Install app</strong>. Neither is there? Open this page in Chrome. Inside another app, choose <strong>Open in browser</strong> from that app’s menu.</p></li>
 <li><p>Tap <strong>Install</strong>.</p>${menu([], 'Install', ['Create shortcut'])}</li></ol>`,
   },
   {
@@ -102,7 +106,7 @@ ${sheet(true)}</ol>`,
     sources: ['https://support.google.com/chrome/answer/9658361?hl=en&co=GENIE.Platform%3DDesktop', 'https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge'],
     html: `<ol class="steps">
 <li><p>Click the <strong>install</strong> icon at the right end of the address bar.</p>${bar(address('', hit(SCREEN_ICON)), side('⋮'))}
-<p class="hint muted">Not there? In Chrome, open <strong>⋮</strong>, then <strong>Cast, save, and share</strong>, then <strong>Install page as app</strong>. In Edge, open <strong>…</strong>, then <strong>More tools</strong>, <strong>Apps</strong>, <strong>Install this site as an app</strong>.</p></li>
+<p class="hint muted">Not there? In Chrome, open <strong>⋮</strong>, then <strong>Cast, save, and share</strong>, then <strong>Install page as app</strong>. In Edge, open <strong>…</strong>, then <strong>More tools</strong>, <strong>Apps</strong>, <strong>Install this site as an app</strong>. Neither is there? Open this page in Chrome or Edge.</p></li>
 <li><p>Click <strong>Install</strong>.</p></li></ol>`,
   },
   {
@@ -122,10 +126,18 @@ ${sheet(true)}</ol>`,
     name: 'Windows, Firefox',
     checked: '2026-12-22',
     confirmedBy: 'reported',
-    sources: ['https://support.mozilla.org/en-US/kb/web-apps-firefox-windows'],
+    unconfirmed: 'The words “Add to taskbar”. Mozilla’s help page refuses automated reading, so they come from search extracts of it. Its release notes for 143 and 150 and its developer documentation were read whole: they give the versions, the button in the address bar and the question about pinning.',
+    sources: [
+      'https://support.mozilla.org/en-US/kb/web-apps-firefox-windows',
+      'https://source.firefox.dev/docs/browser/components/taskbartabs/docs/index.html',
+      'https://www.firefox.com/en-US/firefox/143.0/releasenotes/',
+      'https://www.firefox.com/en-US/firefox/150.0/releasenotes/',
+    ],
     html: `<ol class="steps">
 <li><p>Click the <strong>web app</strong> button at the right end of the address bar.</p>${bar(address('', hit(SCREEN_ICON)), side('☰'))}
-<p class="hint muted">Not there? Update Firefox, or open this page in Chrome or Edge.</p></li></ol>`,
+<p class="hint muted">Not there? It needs Firefox 143, or 150 from the Microsoft Store. Update Firefox, or open this page in Chrome or Edge.</p></li>
+<li><p>Click <strong>Add to taskbar</strong>.</p>${menu([], 'Add to taskbar')}
+<p class="hint muted">Agree if you are asked to pin it.</p></li></ol>`,
   },
   {
     id: 'none',

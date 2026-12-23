@@ -57,6 +57,7 @@ test('a link is made, opens the same app, and ?url= fills the field in', async (
   await page.getByRole('heading', { name: 'Install groceries.example.com' }).waitFor();
   const to = page.getByRole('link', { name: 'Open groceries.example.com' });
   assert.equal(await to.getAttribute('href'), 'https://groceries.example.com/list?for=home');
+  assert.equal(await page.locator('#open-address').textContent(), 'https://groceries.example.com/list?for=home');
   assert.equal(await to.getAttribute('rel'), 'noopener noreferrer');
   await clean(page);
 });
@@ -66,6 +67,7 @@ for (const bad of ['javascript:alert(1)', '"><img src=x onerror=alert(1)>', 'htt
     const page = await visit('Mac, Chrome', `?url=${encodeURIComponent(bad)}`);
     assert.equal(await page.locator('#url').inputValue(), bad);
     assert.match(await page.locator('#error').textContent(), /not a web app’s address/);
+    assert.equal(await page.locator('#url').getAttribute('aria-invalid'), 'true');
     assert.equal(await page.locator('#app').isVisible(), false);
     assert.equal(await page.locator('img').count(), 0);
     assert.equal(await page.locator('#open').getAttribute('href'), null);
@@ -102,6 +104,13 @@ test('an app of another site: the browser’s own install element, only with a m
     await page.evaluate((result) => document.querySelector('install').dispatchEvent(Object.assign(new Event('installresult'), { result })), result);
     assert.match(await page.locator('#install-status').textContent(), text);
   }
+  // The browser refuses a button it cannot read: the page stops promising it.
+  const says = page.locator('#install-offer');
+  await says.filter({ hasText: /^This browser can install/ }).waitFor();
+  await page.evaluate(() => (document.querySelector('install').style.fontSize = '1px'));
+  await says.filter({ hasText: /^This browser will not install/ }).waitFor();
+  await page.evaluate(() => (document.querySelector('install').style.fontSize = ''));
+  await says.filter({ hasText: /^This browser can install/ }).waitFor();
   await clean(page);
   for (const [path, install] of [[MINE, 'none'], [APP, 'element'], [`${APP}&manifest=${encodeURIComponent('https://evil.example/m.json')}`, 'element']]) {
     const other = await visit('Mac, Chrome', path, { install });
@@ -111,7 +120,6 @@ test('an app of another site: the browser’s own install element, only with a m
   }
 });
 
-// The install button of a page that is an app itself, as Handroll's /install is.
 // The install button of a page that is an app itself, as Handroll's /install is. `setup` runs first in the page.
 const app = async (setup, arg) => {
   const page = await tab.newPage();

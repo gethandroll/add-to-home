@@ -33,9 +33,18 @@ function offerInstall(manifest) {
       aborted: 'Not installed. You can still install it by hand, below.',
     }[result] ?? 'It could not be installed from here. Install it by hand, below.';
   });
+  // The browser refuses its button for a time while it is new or out of sight. For any other reason, it stays refused.
+  const offer = () => {
+    const refused = !button.isValid && !/^$|^intersection|^recently/.test(button.invalidReason);
+    $('install-offer').textContent = refused ? 'This browser will not install it from here. Install it by hand, below.' : 'This browser can install it from here.';
+  };
+  button.addEventListener('validationstatuschange', offer);
+  offer();
   $('install-button').replaceChildren(button);
   $('install-here').hidden = false;
 }
+
+const mark = (field, bad) => (bad ? field.setAttribute('aria-invalid', 'true') : field.removeAttribute('aria-invalid'));
 
 function read() {
   const { url, manifest } = asked(location);
@@ -44,7 +53,7 @@ function read() {
   $('url').value = url;
   $('manifest').value = app && manifestAddress(manifest, app) ? manifest : '';
   $('error').textContent = wrong ? BAD_URL : '';
-  $('url').toggleAttribute('aria-invalid', !!wrong);
+  mark($('url'), wrong);
   $('made').hidden = true;
   $('app').hidden = steps.hidden = !app;
   $('none').hidden = !!app;
@@ -55,6 +64,7 @@ function read() {
   document.title = `Install ${app.host}`;
   for (const at of document.querySelectorAll('.host')) at.textContent = app.host;
   $('open').href = app.href;
+  $('open-address').textContent = app.href;
   offerInstall(manifestAddress(manifest, app));
   const link = linkFor(location.href, app, manifestAddress(manifest, app));
   $('phone').hidden = steps.dataset.on !== 'computer' || link.length > CODE_LIMIT;
@@ -73,7 +83,7 @@ $('form').addEventListener('submit', (event) => {
   const typed = $('manifest').value.trim();
   const manifest = app && typed ? manifestAddress(typed, app) : null;
   const bad = !app ? $('url') : typed && !manifest ? $('manifest') : null;
-  for (const field of [$('url'), $('manifest')]) field.toggleAttribute('aria-invalid', field === bad);
+  for (const field of [$('url'), $('manifest')]) mark(field, field === bad);
   $('error').textContent = !bad ? '' : bad === $('url') ? BAD_URL : BAD_MANIFEST;
   $('made').hidden = !!bad;
   if (bad) {

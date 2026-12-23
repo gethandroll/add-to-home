@@ -6,7 +6,7 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const wrongLink = (wrong, set) =>
-  `<p class="checked muted">Checked ${day(set.checked)}. <a href="${escape(wrong + encodeURIComponent(`Wrong install steps: ${set.name} (checked ${set.checked})`))}" rel="noreferrer">These steps are wrong</a></p>`;
+  `<p class="checked muted">Compared with ${set.confirmedBy === 'maker' ? 'the maker’s guide' : 'published guides'} on ${day(set.checked)}. <a href="${escape(wrong + encodeURIComponent(`Wrong install steps: ${set.name} (checked ${set.checked})`))}" rel="noreferrer">These steps are wrong</a></p>`;
 
 /**
  * The steps as HTML, for a page that also loads steps.css and browser.js. Without the script every set shows under its name.

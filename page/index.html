@@ -20,7 +20,7 @@
 <section id="app" hidden>
 <h1 id="title" tabindex="-1">Install <span class="host"></span></h1>
 <div id="install-here" hidden>
-<p>This browser can install it from here.</p>
+<p id="install-offer"></p>
 <div id="install-button"></div>
 <p id="install-status" role="status"></p>
 <h2>By hand</h2>
@@ -28,6 +28,7 @@
 <div id="how">
 <p class="lede">Open the app, then follow these steps on its own page. It opens in a new tab, so you can come back here.</p>
 <p><a id="open" class="primary" target="_blank" rel="noopener noreferrer">Open <span class="host"></span></a></p>
+<p id="open-address" class="address muted"></p>
 </div>
 </section>
 
@@ -62,7 +63,7 @@
 </div>
 </section>
 </main>
-<footer><p>This page stores nothing. A link made here keeps the app’s address after a #, which browsers never send to our server. A link with ?url= does send it, as part of asking for this page.</p><p>Made by <a href="https://handroll.app/">Handroll</a>, a home for the small apps your AI agent makes you.</p></footer>
+<footer><p>This page stores nothing. A link made here keeps the app’s address after a #, which browsers never send to this page’s server. A link with ?url= does send it, as part of asking for this page. If your browser shows an install button here, pressing it makes the browser ask the app’s own host for the app’s details.</p><p>Made by <a href="https://handroll.app/">Handroll</a>, a home for the small apps your AI agent makes you.</p></footer>
 <script type="module" src="page.js"></script>
 </body>
 </html>

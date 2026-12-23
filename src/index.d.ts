@@ -5,8 +5,16 @@ export interface StepSet {
   checked: string;
   /** 'maker': the browser's own maker says so. 'reported': only others do. */
   confirmedBy: 'maker' | 'reported';
+  /** What the sources do not say, or how they were read. */
+  unconfirmed?: string;
   sources: string[];
   html: string;
 }
 export const SETS: StepSet[];
-export function stepsHtml(options?: { button?: string; wrong?: string }): string;
+export interface StepsOptions {
+  /** The words of an install button for the page's own app. Leave it out on a page that is not an app. */
+  button?: string;
+  /** The start of a link, such as `mailto:help@example.com?subject=`. A subject, encoded, is added to its end. */
+  wrong?: string;
+}
+export function stepsHtml(options?: StepsOptions): string;
