@@ -7,6 +7,8 @@ export interface StepSet {
   confirmedBy: 'maker' | 'reported';
   /** What the sources do not say, or how they were read. */
   unconfirmed?: string;
+  /** Where and when someone did every tap. A set without it has only been read. */
+  followed?: string;
   sources: string[];
   html: string;
 }

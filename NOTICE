@@ -1,4 +1,4 @@
-install-steps takes the names of apps with a browser of their own (src/browser.js) from inapp-spy, and three techniques from
+add-to-home takes the names of apps with a browser of their own (src/browser.js) from inapp-spy, and three techniques from
 pwa-install. The built page also contains uqr (dist/page.js).
 
 - inapp-spy, https://github.com/shalanah/inapp-spy, Copyright (c) 2024 Shalanah Dawson

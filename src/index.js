@@ -13,7 +13,7 @@ const wrongLink = (wrong, set) =>
  * `button`: the words of an install button for the page's own app. Leave it out on a page that is not an app.
  * `wrong`: where "These steps are wrong" goes. The subject, encoded, is added to its end.
  */
-export const stepsHtml = ({ button, wrong } = {}) => `<div class="install-steps">
+export const stepsHtml = ({ button, wrong } = {}) => `<div class="add-to-home">
 ${button ? `<button class="install primary" type="button" hidden>${escape(button)}</button>` : ''}
 <p class="status" role="status" tabindex="-1"></p>
 <div class="by-hand">

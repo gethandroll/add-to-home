@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
+import { pageFiles } from '../page/build.js';
 import { serve } from '../serve.mjs';
 import { stepsHtml } from '../src/index.js';
 import { BROWSERS, browser, open } from './browsers.js';
@@ -62,8 +63,8 @@ test('a link is made, opens the same app, and ?url= fills the field in', async (
   await clean(page);
 });
 
-for (const bad of ['javascript:alert(1)', '"><img src=x onerror=alert(1)>', 'http://example.com', 'https://bank.example@evil.example'])
-  test(`a bad address is text and goes nowhere: ${bad}`, async () => {
+for (const bad of ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', '"><img src=x onerror=alert(1)>', 'http://example.com', 'https://bank.example@evil.example', `https://example.com/${'a'.repeat(3000)}`])
+  test(`a bad address is text and goes nowhere: ${bad.slice(0, 60)}`, async () => {
     const page = await visit('Mac, Chrome', `?url=${encodeURIComponent(bad)}`);
     assert.equal(await page.locator('#url').inputValue(), bad);
     assert.match(await page.locator('#error').textContent(), /not a web app’s address/);
@@ -73,6 +74,55 @@ for (const bad of ['javascript:alert(1)', '"><img src=x onerror=alert(1)>', 'htt
     assert.equal(await page.locator('#open').getAttribute('href'), null);
     await clean(page);
   });
+
+test('a phone is told about its home screen, and a long or look-alike host shows whole', async () => {
+  for (const [typed, host] of [['https://аpple.com', 'xn--pple-43d.com'], [`https://bank.example.${'a'.repeat(60)}.${'b'.repeat(60)}.evil.example`, `bank.example.${'a'.repeat(60)}.${'b'.repeat(60)}.evil.example`]]) {
+    const page = await visit('iPhone, Safari 27', `?url=${encodeURIComponent(typed)}`);
+    assert.equal(await page.locator('#title').innerText().then((t) => t.replace(/\s+/g, ' ')), `Add ${host} to your home screen`);
+    assert.equal(await page.locator('#title .host').evaluate((e) => getComputedStyle(e).textOverflow !== 'ellipsis' && e.scrollWidth <= e.clientWidth), true);
+    await clean(page);
+  }
+});
+
+test('under the button that opens the app, the page says nobody checked it', async () => {
+  for (const name of ['iPhone, Safari 27', 'Mac, Chrome']) {
+    const page = await visit(name, APP);
+    assert.match(await page.locator('p:has(> #open) + p').innerText(), /^Anyone can make a link like this/);
+    await clean(page);
+  }
+});
+
+test('on what may be a phone or a computer, the page takes no side', async () => {
+  const page = await visit('Android tablet asking for computer sites, Chrome', APP);
+  assert.equal(await page.locator('.add-to-home').getAttribute('data-on'), 'either');
+  assert.equal(await page.title(), 'Install groceries.example.com');
+  await clean(page);
+});
+
+test('with text at 200% on a phone, the pictures keep every button whole and apart', async () => {
+  for (const { name } of BROWSERS.filter((b) => b.touch)) {
+    const page = await visit(name, APP);
+    await page.evaluate(() => (document.documentElement.style.fontSize = '34px'));
+    const bad = await page.locator('.pic:visible').evaluateAll((pics) =>
+      pics.flatMap((pic) => {
+        const boxes = [...pic.querySelectorAll('.glyph, .address > i')].map((e) => e.getBoundingClientRect());
+        const edge = pic.getBoundingClientRect();
+        const out = pic.scrollWidth > pic.clientWidth || boxes.some((b) => b.right > edge.right || b.left < edge.left);
+        const meet = boxes.some((a, i) => boxes.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+        return out || meet ? [`${pic.className} ${out ? 'cut' : 'overlap'}, ${pic.scrollWidth} in ${pic.clientWidth}: ${pic.textContent}`] : [];
+      }),
+    );
+    assert.deepEqual(bad, [], name);
+    await page.context().close();
+  }
+});
+
+test('served somewhere else, the page asks for its files there', async () => {
+  const { 'index.html': html } = await pageFiles({ at: '/add-to-home/', home: '/' });
+  assert.match(html, /Made by <a href="\/">Handroll/);
+  for (const file of ['icon.svg', 'page.css', 'page.js']) assert.match(html, new RegExp(`="/add-to-home/${file}"`));
+  assert.doesNotMatch(html, /="(icon|page)\./);
+});
 
 test('what the server is sent: the address of a ?url= link, and nothing of a # link', async () => {
   const sent = [];
@@ -201,7 +251,8 @@ test('going back to the bare page, and an address too long for a code', async ()
   await page.locator('#app').waitFor();
   await page.goBack();
   await page.locator('#none').waitFor();
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Install a web app');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Add an app to your home screen');
+  assert.match(await page.title(), /^Add to Home Screen/);
   await page.getByLabel('The web app’s address').fill(`example.com/${'/'.repeat(1900)}`);
   await page.getByRole('button', { name: 'Make the link' }).click();
   assert.equal(await page.locator('#made').isVisible(), true);

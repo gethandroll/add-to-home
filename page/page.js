@@ -3,7 +3,13 @@ import '../src/browser.js';
 import { appAddress, asked, linkFor, manifestAddress } from './address.js';
 
 const $ = (id) => document.getElementById(id);
-const steps = document.querySelector('.install-steps');
+const steps = document.querySelector('.add-to-home');
+const TITLE = document.title;
+const phone = steps.dataset.on === 'phone';
+if (phone) {
+  $('verb').textContent = 'Add';
+  $('where').textContent = 'to your home screen';
+}
 // Everything from the address goes in as text or as a parsed https URL, never as HTML.
 const BAD_URL = 'That is not a web app’s address. It should look like https://example.com.';
 const BAD_MANIFEST = 'The manifest’s address must be on the same host as the app.';
@@ -36,7 +42,7 @@ function offerInstall(manifest) {
   // The browser refuses its button for a time while it is new or out of sight. For any other reason, it stays refused.
   const offer = () => {
     const refused = !button.isValid && !/^$|^intersection|^recently/.test(button.invalidReason);
-    $('install-offer').textContent = refused ? 'This browser will not install it from here. Install it by hand, below.' : 'This browser can install it from here.';
+    $('install-offer').textContent = refused ? 'This browser will not install it from here. Install it by hand, below.' : 'This browser can install it from here. Check the address first: anyone can make a link like this.';
   };
   button.addEventListener('validationstatuschange', offer);
   offer();
@@ -58,10 +64,10 @@ function read() {
   $('app').hidden = steps.hidden = !app;
   $('none').hidden = !!app;
   if (!app) {
-    document.title = 'Install a web app';
+    document.title = TITLE;
     return;
   }
-  document.title = `Install ${app.host}`;
+  document.title = phone ? `Add ${app.host} to your home screen` : `Install ${app.host}`;
   for (const at of document.querySelectorAll('.host')) at.textContent = app.host;
   $('open').href = app.href;
   $('open-address').textContent = app.href;
