@@ -109,7 +109,7 @@ test('with text at 200% on a phone, the pictures keep every button whole and apa
         const edge = pic.getBoundingClientRect();
         const out = pic.scrollWidth > pic.clientWidth || boxes.some((b) => b.right > edge.right || b.left < edge.left);
         const meet = boxes.some((a, i) => boxes.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
-        return out || meet ? [pic.className + (out ? ' cut' : ' overlap')] : [];
+        return out || meet ? [`${pic.className} ${out ? 'cut' : 'overlap'}, ${pic.scrollWidth} in ${pic.clientWidth}: ${pic.textContent}`] : [];
       }),
     );
     assert.deepEqual(bad, [], name);
